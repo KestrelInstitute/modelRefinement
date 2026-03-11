@@ -104,7 +104,12 @@ def varElimination (expr):
 # returns e:Goal s.t. context => (expr == e)
 def cdSimplifyE_aux(context, expr):   
     #print("cdse_aux assume:")
-    context = expr2List(simplify(And(*context)))
+    # expr2List splits both And and Or; using it here caused Or-context to be exploded
+    # into contradictory simultaneous assumptions, making isUnsat always return True -> False.
+    # Fix: only flatten if result is And; keep Or/atom as a single list entry.
+    # OLD: context = expr2List(simplify(And(*context)))
+    _ctx_simplified = simplify(And(*context))
+    context = _ctx_simplified.children() if is_and(_ctx_simplified) else [_ctx_simplified]
     #printList(context) 
     #printList(expr2List(simplify(And(*context)))) 
     #print("  simplify:", expr) 
@@ -130,12 +135,16 @@ def cdSimplifyE_aux(context, expr):
     tDisjunct = Then('simplify', 'split-clause')
     if is_or(expr):  # disjunction
         #print("cases:", tDisjunct(expr))
-        contextD = simplify(And(*context,result.as_expr()))
+        # Same Or-splitting bug as at entry; fix identically.
+        # OLD: contextD = simplify(And(*context,result.as_expr()))
+        _ctxD = simplify(And(*context,result.as_expr()))
+        contextD = _ctxD.children() if is_and(_ctxD) else [_ctxD]
         cls = False
         # simplify expr wrt context
         for d in tDisjunct(expr):  # disjuncts
             #print("case:", And(*d))  # d:List(Expr)
-            d1 = cdSimplifyE_aux(expr2List(contextD), simplify(And(*d)))
+            # OLD: d1 = cdSimplifyE_aux(expr2List(contextD), simplify(And(*d)))
+            d1 = cdSimplifyE_aux(contextD, simplify(And(*d)))
             #print("d1:", d1)
             cls = Or(d1.as_expr(), cls)
         # simplify cls disjuncts relative to each other

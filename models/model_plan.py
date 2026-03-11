@@ -77,7 +77,7 @@ safetyProps = \
     st >= 0, AVAIL <= st
   ]
 
-""" stepProp is for step props that do not involve pre and post vars but are nevertheless properties of an arc, in this case b/c they involve control vars dur1 and dur3 (indirectly via st3). Note that dur3 st3 only get assingned their satisfying values if the action is taken. """
+""" stepProps is for step props that do not involve pre and post vars but are nevertheless properties of an arc, in this case b/c they involve control vars dur1 and dur3 (indirectly via st3). Note that dur3 st3 only get assingned their satisfying values if the action is taken. """
 stepProps = \
   [dur3 == SVC_D, st3 == SVC_T]#, AVAIL <= st]
 

@@ -24,8 +24,9 @@ from simplify  import *
 
 # Working Examples
 # from model_FC import *
-from model_plan import *
+# from model_plan import *
 # from model_Cinderella import *
+from model_water_tank import *
 
 DBG2 = True; DBG3=False
 moreWork = True  # declaring a global, used to signal that something changed in an iteration
@@ -88,9 +89,7 @@ def initInvsWithSafetyProps():
                 model.step_invariant = simplify(And(model.step_invariant, phi), local_ctx=True)
                 print("--> strengthened step invariant:\n", model.step_invariant)
 
-def mkNewGuard(act, node, stateInvDeltaX):
-  wpc = mkWPC(act, stateInvDeltaX)
-  print('wpc', wpc)
+def mkNewGuard(act, node, wpc):
   if hasattr(model, "DOING_FORALL_EXISTS") and model.DOING_FORALL_EXISTS:
     #this is \A e. E(s,e) --> \E u. U(s,e,u). L(s')
     print("\nupdating control pred..\n")
@@ -375,7 +374,9 @@ def mr(): #(model, initProps, safetyProps):
                   print('\n--- Arc', act.name)
                   #have to do it this way, using "implies" fn causes python to evaluate both args first
                   if not hasattr(act, 'noSynth') or not act.noSynth:
-                      guard,ctrlPred = mkNewGuard(act, node, stateInvDeltaX)
+                      wpc = mkWPC(act, stateInvDeltaX)
+                      print('wpc:\n' + str(wpc))
+                      guard,ctrlPred = mkNewGuard(act, node, wpc)
                       if DBG2: print('guard:\n' + str(guard))
                       # if DBG2: print('guard:\n', getGuard(act))
                   #this needed to update the invariant, next
